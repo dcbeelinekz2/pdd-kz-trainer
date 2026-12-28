@@ -3,7 +3,7 @@
 import base64, json, pathlib, random
 
 root = pathlib.Path(__file__).parent
-T = {'pere':('Перекрёстки',3),'stop':('Остановка и стоянка',3),'obgon':('Обгон',3),'signal':('Светофор и регулировщик',3),'znak':('Дорожные знаки',2),'speed':('Скорость',2),'manevr':('Манёвры и полосы',2),'prior':('Переходы, переезды, приоритет',2),'duty':('Обязанности и ДТП',1),'light':('Свет и буксировка',1),'other':('Прочее',1),'card':('Все знаки: карточки',1)}
+T = {'pere':('Перекрёстки',3),'stop':('Остановка и стоянка',3),'obgon':('Обгон',3),'signal':('Светофор и регулировщик',3),'znak':('Дорожные знаки',2),'speed':('Скорость',2),'manevr':('Манёвры и полосы',2),'prior':('Переходы, переезды, приоритет',2),'mark':('Дорожная разметка',2),'duty':('Обязанности и ДТП',1),'first':('Первая помощь',2),'law':('Штрафы и ответственность',1),'tech':('Допуск и опознавательные знаки',1),'light':('Свет и буксировка',1),'other':('Прочее',1),'card':('Все знаки: карточки',1)}
 
 def d(m, **k): return dict(k='d', m=m, **k)
 def v(t, **k): return dict(k='v', t=t, **k)
@@ -58,15 +58,21 @@ for code, name in signs.items():
     if len(near) < 2: near = sorted(set(signs.values()) - {name})
     Q.append({'id':'z'+code,'t':'card','q':'Что означает этот знак?','o':[name]+rnd.sample(near,2),'e':f'Знак {code} «{name}».','h':0,'w':0.25,'i':code})
 
+# Карточки разметки
+marks = json.loads((root/'src/marking.json').read_text(encoding='utf-8'))
+for code, name in marks.items():
+    group = code.split('.')[0]
+    near = sorted({n for c, n in marks.items() if n != name})
+    Q.append({'id':'m'+code,'t':'mark','q':'Что означает эта разметка?','o':[name]+rnd.sample(near,2),'e':f'Разметка {code}. {name}.','h':0,'w':0.4,'i':'m'+code})
+
 I = {}
-for f in [*sorted((root/'src/img').iterdir()), *sorted((root/'src/signs').iterdir())]:
+for f in [*sorted((root/'src/img').iterdir()), *sorted((root/'src/signs').iterdir()), *sorted((root/'src/mark').iterdir())]:
     mime = 'png' if f.suffix == '.png' else 'jpeg'
     I[f.stem] = f'data:image/{mime};base64,' + base64.b64encode(f.read_bytes()).decode()
 missing = [q['i'] for q in Q if 'i' in q and q['i'] not in I]
 assert not missing, f'нет картинок: {missing}'
 
-M = ['data:image/jpeg;base64,' + base64.b64encode(f.read_bytes()).decode() for f in sorted((root/'src/marking').iterdir())]
-data = f'const SG={json.dumps(signs,ensure_ascii=False)},M={json.dumps(M)};const T={json.dumps(T,ensure_ascii=False)},Q={json.dumps(Q,ensure_ascii=False)},I={json.dumps(I)};'
+data = f'const SG={json.dumps(signs,ensure_ascii=False)},MK={json.dumps(marks,ensure_ascii=False)};const T={json.dumps(T,ensure_ascii=False)},Q={json.dumps(Q,ensure_ascii=False)},I={json.dumps(I)};'
 out = root/'app/src/main/assets/index.html'
 out.write_text((root/'src/template.html').read_text(encoding='utf-8').replace('/*DATA*/', data), encoding='utf-8')
 print('вопросов:', len(Q), 'с картинкой:', sum('i' in q or 's' in q for q in Q))

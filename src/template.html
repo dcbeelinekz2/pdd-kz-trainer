@@ -1,51 +1,73 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Тренажёр ПДД Казахстана</title>
-<meta name="claude:search" content="Тренажёр для подготовки к теоретическому экзамену по ПДД Республики Казахстан на русском языке. Есть умная тренировка с упором на сложные темы, пробный экзамен из 40 вопросов, работа над ошибками и шпаргалка с цифрами.">
+<meta name="claude:search" content="Тренажёр для подготовки к теоретическому экзамену по ПДД Республики Казахстан на русском языке: умная тренировка, пробный экзамен из 40 вопросов, знаки, разметка, первая помощь, штрафы, статистика.">
 <style>
-:root{--bg:#f3f4f6;--card:#fff;--tx:#17202a;--mut:#64707d;--ln:#dde1e6;--ac:#1456c4;--ok:#1b7f45;--no:#c0392b;--hot:#b35c00}
-@media(prefers-color-scheme:dark){:root{--bg:#11151a;--card:#1b222a;--tx:#e8ecf0;--mut:#98a4b1;--ln:#2d3743;--ac:#6ea3ff;--ok:#56c585;--no:#ff7b6b;--hot:#f0a54a}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,sans-serif}
-main{max-width:640px;margin:0 auto;padding:14px}h1{font-size:21px;margin:6px 0 12px}h2{font-size:17px;margin:18px 0 8px}
-.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:10px}
-button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px 14px;width:100%;text-align:left;margin-top:8px;cursor:pointer}
-button.p{background:var(--ac);border-color:var(--ac);color:var(--bg);font-weight:600;text-align:center}
-button.ok{border:2px solid var(--ok)}button.no{border:2px solid var(--no)}button.sel{border:2px solid var(--ac)}
-small,.m{color:var(--mut);font-size:13px}.hot{color:var(--hot);font-weight:600;font-size:13px}
-.bar{height:7px;background:var(--ln);border-radius:4px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--ok)}
-.row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+:root{--bg:#eef1f5;--card:#fff;--tx:#141c26;--mut:#5d6977;--ln:#dbe0e7;--ac:#1456c4;--onac:#fff;--soft:#e4edfc;--ok:#187a41;--okbg:#e3f4ea;--no:#bb3426;--nobg:#fbe8e6;--hot:#a75400;--mark:#f4c20d}
+@media(prefers-color-scheme:dark){:root:not(.light){--bg:#0f1318;--card:#1a2029;--tx:#e9edf2;--mut:#97a3b2;--ln:#2a3441;--ac:#74a7ff;--onac:#0c1118;--soft:#1d2a42;--ok:#59c988;--okbg:#14301f;--no:#ff8374;--nobg:#3a1d1a;--hot:#f2ab55}}
+:root.dark{--bg:#0f1318;--card:#1a2029;--tx:#e9edf2;--mut:#97a3b2;--ln:#2a3441;--ac:#74a7ff;--onac:#0c1118;--soft:#1d2a42;--ok:#59c988;--okbg:#14301f;--no:#ff8374;--nobg:#3a1d1a;--hot:#f2ab55}
+:root.lg{--fs:19px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:var(--bg);color:var(--tx);font:var(--fs,16px)/1.45 system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:14px 14px calc(84px + env(safe-area-inset-bottom))}h1{font-size:1.45em;margin:6px 0 12px;letter-spacing:-.01em}h2{font-size:1.05em;margin:20px 0 8px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;margin-bottom:10px}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:13px 14px;width:100%;min-height:48px;text-align:left;margin-top:8px;cursor:pointer}
+button:active{transform:scale(.985)}button:focus-visible,input:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+button.p{background:var(--ac);border-color:var(--ac);color:var(--onac);font-weight:650;text-align:center}
+button.ok{border:2px solid var(--ok);background:var(--okbg)}button.no{border:2px solid var(--no);background:var(--nobg)}button.sel{border:2px solid var(--ac);background:var(--soft)}
+button.center{text-align:center}button.link{background:none;border:0;color:var(--ac)}
+small,.m{color:var(--mut);font-size:.82em}.hot{color:var(--hot);font-weight:600;font-size:.82em}
+.bar{height:6px;background:var(--ln);border-radius:4px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--ok)}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center}.row>button{margin-top:0}
+.hero{display:flex;gap:16px;align-items:center;border-top:5px solid var(--mark)}
+.ring{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;flex:none;background:conic-gradient(var(--ok) calc(var(--v)*1%),var(--ln) 0)}
+.ring b{width:74px;height:74px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:1.4em}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tiles button{margin:0;display:flex;flex-direction:column;gap:2px}.tiles b{font-size:1em}
 .pic{display:block;margin:10px auto;background:#fff;border-radius:10px;padding:8px;max-width:220px;max-height:170px}
-.big{font-size:40px;font-weight:700}table{width:100%;border-collapse:collapse;font-size:14px}td{border-top:1px solid var(--ln);padding:7px 4px;vertical-align:top}td:last-child{text-align:right;font-weight:600;white-space:nowrap}
-.scene{display:block;width:100%;border-radius:10px;margin:6px 0}.qt{font-weight:600;font-size:17px}
-.xbar{display:flex;justify-content:space-between;background:var(--ac);color:var(--bg);padding:10px 12px;border-radius:10px;position:sticky;top:env(safe-area-inset-top);z-index:2}
-.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:8px 0}.grid button{margin:0;padding:5px 0;text-align:center;font-size:12px;border-radius:6px}.grid .done{background:var(--ac);color:var(--bg)}.grid .cur{border:3px solid var(--hot)}
-.sign{display:flex;gap:12px;align-items:center}.sign img{width:84px;max-height:84px;object-fit:contain;background:#fff;border-radius:8px;padding:4px;flex:none}
-.page{display:block;width:100%;border-radius:10px;margin-bottom:10px}textarea{width:100%;font:13px monospace;background:var(--card);color:var(--tx);border:1px solid var(--ln);border-radius:10px;padding:8px}
-button.end{text-align:center}
+.big{font-size:2.5em;font-weight:700}table{width:100%;border-collapse:collapse;font-size:.88em}td{border-top:1px solid var(--ln);padding:7px 4px;vertical-align:top}td:last-child{text-align:right;font-weight:600}
+.scene{display:block;width:100%;border-radius:10px;margin:6px 0}.qt{font-weight:600;font-size:1.06em}
+.top{position:sticky;top:env(safe-area-inset-top);z-index:2;background:var(--bg);padding:4px 0 8px}
+.top .row button{width:auto;min-height:40px;padding:6px 12px}
+.xbar{display:flex;justify-content:space-between;background:var(--ac);color:var(--onac);padding:10px 12px;border-radius:12px}
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:8px 0}.grid button{margin:0;min-height:30px;padding:4px 0;text-align:center;font-size:12px;border-radius:8px}.grid .done{background:var(--ac);color:var(--onac)}.grid .cur{border:3px solid var(--hot)}
+.sign{display:flex;gap:12px;align-items:center}.sign img{width:88px;max-height:84px;object-fit:contain;background:#fff;border-radius:8px;padding:4px;flex:none}
+textarea,input[type=search],input[type=date]{width:100%;font:inherit;background:var(--card);color:var(--tx);border:1px solid var(--ln);border-radius:12px;padding:11px}textarea{font:13px monospace}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips button{width:auto;margin:0;min-height:38px;padding:6px 12px;border-radius:20px}
+.days{display:flex;align-items:flex-end;gap:4px;height:90px}.days div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:10px;color:var(--mut)}.days i{display:block;width:100%;background:var(--ac);border-radius:4px 4px 0 0}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--ln);display:flex;padding:4px 6px calc(4px + env(safe-area-inset-bottom));z-index:3}
+nav button{margin:0;border:0;background:none;text-align:center;font-size:12px;color:var(--mut);padding:4px 0}nav button span{display:block;font-size:20px;line-height:1.3}nav button.on{color:var(--ac);font-weight:700;background:var(--soft)}
+@media(prefers-reduced-motion:reduce){button:active{transform:none}}
 </style></head><body><main id="app"><h1>Тренажёр ПДД Казахстана</h1><p>Загрузка…</p></main><script>
 /*DATA*/
-const KEY='pddkz1';let S={},H=[],D={},V={v:'home'},timer;
-try{const d=JSON.parse(localStorage.getItem(KEY));if(d){S=d.S||{};H=d.H||[];D=d.D||{}}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,H,D}))}catch(e){}};
+const KEY='pddkz1';let S={},H=[],D={},F=[],O={goal:30,theme:'auto',big:0,auto:0,exam:''},V={v:'home'},timer;
+function loadData(d){S=d.S||{};H=d.H||[];D=d.D||{};F=d.F||[];O={...O,...d.O}}
+const dump=()=>JSON.stringify({S,H,D,F,O});
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d)loadData(d)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,dump())}catch(e){}};
+const keep=()=>{try{if(V.v==='quiz')localStorage.setItem(KEY+'s',JSON.stringify(V));else if(V.v==='result')localStorage.removeItem(KEY+'s')}catch(e){}};
+const saved=()=>{try{const s=JSON.parse(localStorage.getItem(KEY+'s'));return s&&s.ids.every(id=>BY.has(id))&&(!s.end||s.end>Date.now())?s:null}catch(e){return null}};
 const BY=new Map(Q.map(q=>[q.id,q]));
 const day=(t=Date.now())=>Math.floor((t-new Date(t).getTimezoneOffset()*6e4)/864e5);
+const st=id=>S[id]||{n:0,w:0,s:0};
 const due=()=>Q.filter(q=>st(q.id).n&&st(q.id).due<=day());
 const streak=()=>{let d=day(),n=0;if(!D[d])d--;while(D[d]){n++;d--}return n};
 const GAP=[0,1,3,7,14,30];
 const $=document.getElementById('app'),shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const st=id=>S[id]||{n:0,w:0,s:0};
 const mistakes=()=>Q.filter(q=>st(q.id).w&&st(q.id).s<2);
+const favs=()=>Q.filter(q=>F.includes(q.id));
 const base=q=>T[q.t][1]*(q.h?2:1)*(q.w||1);
 const weight=q=>{const s=st(q.id);let w=base(q);if(!s.n)w*=1.5;else if(s.s<2&&s.w)w*=4;else w/=1+s.s*2;return w};
 const pick=(pool,n)=>pool.map(q=>[Math.random()**(1/weight(q)),q]).sort((a,b)=>b[0]-a[0]).slice(0,n).map(x=>x[1]);
-const mastery=qs=>Math.round(100*qs.reduce((a,q)=>a+Math.min(st(q.id).s,2)/2,0)/qs.length);
+const mastery=qs=>qs.length?Math.round(100*qs.reduce((a,q)=>a+Math.min(st(q.id).s,2)/2,0)/qs.length):0;
 const readiness=()=>{let a=0,b=0;Q.forEach(q=>{const w=base(q);b+=w;a+=w*Math.min(st(q.id).s,2)/2});return Math.round(100*a/b)};
 function record(q,ok){const s=st(q.id);const run=ok?s.s+1:0;S[q.id]={n:s.n+1,w:s.w+(ok?0:1),s:run,due:day()+GAP[Math.min(run,5)]};D[day()]=(D[day()]||0)+1;save()}
-function start(list,mode){if(!list.length)return;V={v:'quiz',mode,ids:list.map(q=>q.id),ord:list.map(()=>shuf([0,1,2])),i:0,ans:list.map(()=>null),end:mode==='exam'?Date.now()+40*60000:0};draw();scrollTo(0,0)}
-function exam(){const share={pere:7,stop:5,obgon:5,signal:5,znak:4,card:3,speed:3,manevr:3,prior:2,duty:1,light:1,other:1};let l=[];for(const t in share){const all=Q.filter(q=>q.t===t),a=pick(all.filter(q=>q.i||q.s),share[t]);l=l.concat(a,pick(all.filter(q=>!q.i&&!q.s),share[t]-a.length))};start(shuf(l),'exam')}
+function look(){const c=document.documentElement.classList;c.toggle('dark',O.theme==='dark');c.toggle('light',O.theme==='light');c.toggle('lg',!!O.big)}
+const top0=()=>scrollTo(0,0);
+function start(list,mode){if(!list.length)return;V={v:'quiz',mode,ids:list.map(q=>q.id),ord:list.map(()=>shuf([0,1,2])),i:0,ans:list.map(()=>null),end:mode==='exam'?Date.now()+40*60000:0};draw();top0()}
+const SHARE={pere:6,stop:4,obgon:4,signal:4,znak:3,card:1,mark:3,speed:3,manevr:2,prior:2,duty:1,light:1,first:2,law:2,tech:1,other:1};
+function exam(){let l=[];for(const t in SHARE){const all=Q.filter(q=>q.t===t),a=pick(all.filter(q=>q.i||q.s),SHARE[t]);l=l.concat(a,pick(all.filter(q=>!q.i&&!q.s),SHARE[t]-a.length))}start(shuf(l),'exam')}
 function el(tag,txt,cls,on){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;if(on)e.onclick=on;return e}
 function add(...x){const p=x[0];x.slice(1).forEach(c=>c&&p.appendChild(c));return p}
-const go=v=>{V={v};draw();scrollTo(0,0)};
-function finish(){if(V.mode==='exam'){const ok=V.ids.reduce((a,id,i)=>{const r=V.ans[i]===0;record(BY.get(id),r);return a+r},0);H.push({d:new Date().toLocaleDateString('ru'),ok,n:V.ids.length});H=H.slice(-20);save()}V={...V,v:'result'};draw();scrollTo(0,0)}
+const go=(v,extra)=>{V={v,...extra};draw();top0()};
+function finish(){if(V.mode==='exam'){const ok=V.ids.reduce((a,id,i)=>{const r=V.ans[i]===0;record(BY.get(id),r);return a+r},0);H.push({d:new Date().toLocaleDateString('ru'),ok,n:V.ids.length});H=H.slice(-30);save()}V={...V,v:'result'};draw();top0()}
 function scene(s){const NS='http://www.w3.org/2000/svg',g=document.createElementNS(NS,'svg');g.setAttribute('viewBox','0 0 360 260');g.setAttribute('class','scene');g.setAttribute('role','img');g.setAttribute('aria-label','Схема дорожной ситуации');
 const R=(x,y,w,h,f,r)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" rx="${r||0}"/>`,L=(d,c,w,x)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" ${x||''}/>`,TX=(x,y,t,z,c)=>`<text x="${x}" y="${y}" font-size="${z||14}" font-weight="700" text-anchor="middle" fill="${c||'#111'}">${t}</text>`;
 const car=(x,y,a,c,label,len)=>`<g transform="translate(${x} ${y}) rotate(${a})">${R(-14,-(len||46)/2,28,len||46,c,7)}${R(-10,-(len||46)/2+9,20,9,'#dbe9ff',2)}${R(-10,(len||46)/2-12,20,7,'#dbe9ff',2)}</g>${label?TX(x,y+5,label,12,'#fff'):''}`;
@@ -68,62 +90,88 @@ else{o+=R(0,80,360,100,'#596069')+L('M0 130H360','#fff',3,s.solid?'':'stroke-das
  if(s.k==='v'){o+=car(150,155,90,s.truck?'#2463d1':'#d62f2f','',s.truck?84:46);if(s.tow)o+=L('M128 155H92','#111',3)+car(68,155,90,'#8a8f98');o+=R(50,20,260,40,'#fff',8)+TX(180,46,s.t,16);if(s.sign)o+=sign(s.sign,320,215,56)}
  if(s.k==='n'){o+=R(0,0,360,260,'rgba(5,10,35,.55)')+car(80,155,90,'#d62f2f','Я')+car(290,105,270,'#2463d1')+'<path d="M105 143L175 128V182L105 167Z" fill="rgba(255,240,150,.55)"/>'+L('M105 215H265M105 203v24M265 203v24','#fff',3)+R(154,201,62,30,'#fff',8)+TX(185,223,'? м',19)}}
 g.innerHTML=o;return g}
-function card(q){const c=el('div',null,'card');add(c,el('div',T[q.t][0]+(q.h?' · частая ловушка':''),q.h?'hot':'m'),el('p',q.q));if(q.s)c.appendChild(scene(q.s));if(q.i){const im=el('img',null,'pic');im.src=I[q.i];im.alt='Рисунок к вопросу';c.appendChild(im)}return c}
-function draw(){clearInterval(timer);$.textContent='';const v=V.v;
-if(v==='home'){$.appendChild(el('h1','Тренажёр ПДД Казахстана'));
- const r=readiness(),c=el('div',null,'card');const b=el('div',null,'bar');add(b,el('i'));b.firstChild.style.width=r+'%';
- add(c,el('div','Готовность','m'),el('div',r+'%','big'),b,el('small','Вопрос считается выученным после двух верных ответов подряд. Сложные темы весят больше.'));$.appendChild(c);
- const today=D[day()]||0,dd=due(),goal=el('div',null,'card'),gb=el('div',null,'bar');add(gb,el('i'));gb.firstChild.style.width=Math.min(100,today*100/30)+'%';
- add(goal,el('div','Сегодня: '+today+' из 30 вопросов · дней подряд: '+streak()),gb);$.appendChild(goal);
- if(dd.length)$.appendChild(el('button','Повторить сегодня · '+dd.length,'p',()=>start(shuf(dd).slice(0,20),'train')));
- const m=mistakes().length;
- add($,el('button','Умная тренировка · 20 вопросов','p',()=>start(pick(Q,20),'train')),el('button','Пробный экзамен · 40 вопросов, 40 минут','',exam),el('button','Только ловушки · 20 вопросов','',()=>start(pick(Q.filter(q=>q.h),20),'train')),el('button',m?'Мои ошибки · '+m:'Мои ошибки · пока нет','',()=>start(shuf(mistakes()).slice(0,30),'train')),el('button','Шпаргалка: цифры и ловушки','',()=>go('sheet')),el('button','Справочник знаков · '+Object.keys(SG).length,'',()=>go('signs')),el('button','Дорожная разметка','',()=>go('mark')),el('button','Перенести прогресс','',()=>go('backup')));
- $.appendChild(el('h2','Темы по важности'));
- for(const t in T){const qs=Q.filter(q=>q.t===t),p=mastery(qs),x=el('button',null,'',()=>start(pick(qs,qs.length),'train')),row=el('div',null,'row');add(row,el('span',T[t][0]),el('small',p+'% из '+qs.length));const b=el('div',null,'bar');add(b,el('i'));b.firstChild.style.width=p+'%';add(x,row,el('div',['','обычная','важная','очень важная'][T[t][1]],T[t][1]===3?'hot':'m'),b);$.appendChild(x)}
- if(H.length){$.appendChild(el('h2','Пробные экзамены'));const c=el('div',null,'card');H.slice(-5).reverse().forEach(h=>c.appendChild(el('div',h.d+': '+h.ok+' из '+h.n+(h.ok>=32?' — сдан':' — не сдан'))));$.appendChild(c)}
- $.appendChild(el('p','Вопросы учебные, составлены по книге ПДД РК (2023) — это не официальные билеты СпецЦОНа. Важность тем — экспертная оценка, не официальная статистика. Перед экзаменом сверьтесь с действующей редакцией правил.','m'))}
-else if(v==='quiz'&&V.mode==='exam'){const i=V.i,q=BY.get(V.ids[i]),n=V.ids.length,done=V.ans.filter(a=>a!==null).length,move=j=>{V.i=j;V.ask=0;draw();scrollTo(0,0)};
- const bar=el('div',null,'xbar'),clock=el('b');add(bar,el('span','Вопрос '+(i+1)+' / '+n),el('span','Отвечено '+done),clock);$.appendChild(bar);
+function pics(c,q){if(q.s)c.appendChild(scene(q.s));if(q.i){const im=el('img',null,'pic');im.src=I[q.i];im.alt='Рисунок к вопросу';c.appendChild(im)}}
+function star(q){const b=el('button',F.includes(q.id)?'★ В избранном':'☆ В избранное','link center',()=>{F=F.includes(q.id)?F.filter(x=>x!==q.id):[...F,q.id];save();b.textContent=F.includes(q.id)?'★ В избранном':'☆ В избранное'});return b}
+function card(q){const c=el('div',null,'card');add(c,el('div',T[q.t][0]+(q.h?' · частая ловушка':''),q.h?'hot':'m'));pics(c,q);add(c,el('p',q.q,'qt'));return c}
+const bar=p=>{const b=el('div',null,'bar'),i=el('i');i.style.width=Math.min(100,p)+'%';add(b,i);return b};
+const tile=(title,sub,on)=>add(el('button',null,'',on),el('b',title),el('small',sub));
+function table(rows){const t=el('table');rows.forEach(r=>add(t,add(el('tr'),el('td',r[0]),el('td',r[1]))));return add(el('div',null,'card'),t)}
+function chips(items,cur,on){const d=el('div',null,'chips');items.forEach(([k,n])=>add(d,el('button',n,k===cur?'sel':'',()=>on(k))));return d}
+const TABS=[['home','🏠','Учить'],['topics','📚','Темы'],['ref','🚸','Справочник'],['stats','📈','Прогресс'],['settings','⚙️','Ещё']];
+const CHEAT={'Расстояния: остановка и стоянка':[['Остановка от перекрёстка','30 м'],['Остановка перед пешеходным переходом','5 м'],['Остановка от остановки автобуса','15 м'],['Стоянка от ж/д переезда','50 м'],['До сплошной линии','3 м']],
+'Обгон, разворот, видимость':[['Обгон перед ж/д переездом','100 м'],['Разворот запрещён при видимости менее','100 м'],['Остановка у опасного поворота: видимость менее','100 м'],['Недостаточная видимость: менее','300 м']],
+'Свет, знак аварийки, сцепка':[['Переключить дальний на ближний','150 м'],['Знак аварийной остановки в городе / вне','15 / 30 м'],['Гибкая / жёсткая сцепка','4–6 / до 4 м']],
+'Скорость, км/ч':[['Город: легковые / грузовые и автобусы','60 / 50'],['Жилая зона','20'],['Легковые: магистраль / с разделит. / обычная','140 / 110 / 100'],['До 3,5 т, микроавтобусы','110 / 100 / 90'],['С прицепом, свыше 3,5 т','90 / 80 / 70'],['Буксировка','50'],['Люди в кузове','60']],
+'Регулировщик':[['Рука вверх','всем стоп'],['Грудь или спина, руки в стороны/вниз','стоп'],['Бок, руки в стороны/вниз','прямо и направо'],['Рука вперёд, левый бок','во все стороны'],['Рука вперёд, грудь','только направо'],['Рука вперёд, спина или правый бок','стоп']]};
+const AID=[['1. Безопасность','Аварийная сигнализация, знак (15 м в городе, 30 м вне), жилет. Убедитесь, что вам ничего не угрожает.'],['2. Вызов','103 — скорая, 112 — экстренная служба, 102 — полиция. Назовите место, число пострадавших, что с ними.'],['3. Сознание и дыхание','Окликните, потрясите за плечи, откройте дыхательные пути, проверьте дыхание.'],['4. Не дышит','30 нажатий на середину груди (5–6 см, 100–120 в минуту) и 2 вдоха. Продолжайте до приезда медиков.'],['5. Дышит без сознания','Устойчивое боковое положение, следите за дыханием.'],['6. Кровотечение','Прямое давление, давящая повязка. Из конечности и не остановить — жгут выше раны, записать время.'],['7. Не навредить','Не перемещайте без угрозы жизни, не вправляйте переломы, не вынимайте предметы из раны.']];
+const FINES=[['Телефон без гарнитуры','5'],['Ремень, шлем','5'],['Скорость +10–20 / +20–40 / +40–60 / свыше 60','5 / 10 / 20 / 40'],['Красный свет (повторно)','10 (15)'],['Не уступил пешеходу (повторно)','10 (15)'],['Знаки и разметка (повторно)','3 (10)'],['Остановка и стоянка / на тротуаре','5 / 10'],['Встречная полоса, где запрещено','лишение 6 мес.'],['Опьянение','арест 15 сут. и лишение 7 лет'],['Оставил место ДТП','50 или лишение 1 год'],['Без прав / после лишения','20 / 50 или арест 10 сут.'],['Нет страховки','10'],['ж/д переезд','20']];
+const GROUPS={1:'Предупреждающие',2:'Приоритета',3:'Запрещающие',4:'Предписывающие',5:'Информационные',6:'Сервиса',7:'Таблички'};
+
+function home(){$.appendChild(el('h1','ПДД Казахстана'));
+ const r=readiness(),h=el('div',null,'card hero'),ring=el('div',null,'ring');ring.style.setProperty('--v',r);add(ring,el('b',r+'%'));
+ const info=el('div'),today=D[day()]||0;add(info,el('b','Готовность к экзамену'),el('div','Сегодня '+today+' из '+O.goal+' · дней подряд: '+streak(),'m'),bar(today*100/O.goal));info.style.flex=1;
+ if(O.exam){const left=day(new Date(O.exam+'T00:00').getTime())-day();if(left>=0){const rest=Q.filter(q=>st(q.id).s<2).length;add(info,el('div',left?'До экзамена дней: '+left+' · по '+Math.ceil(rest/left)+' новых в день':'Экзамен сегодня. Удачи!','hot'))}}
+ add($,add(h,ring,info));
+ const s=saved();if(s)add($,el('button','Продолжить '+(s.mode==='exam'?'экзамен':'тренировку')+' · вопрос '+(s.i+1)+' из '+s.ids.length,'p',()=>{V=s;draw()}));
+ add($,el('button','Умная тренировка · 20 вопросов','p',()=>start(pick(Q,20),'train')),el('button','Пробный экзамен · 40 вопросов, 40 минут','center',exam));
+ const dd=due(),m=mistakes(),f=favs(),g=el('div',null,'tiles');g.style.marginTop='8px';
+ add(g,tile('Повторение','на сегодня: '+dd.length,()=>start(shuf(dd).slice(0,20),'train')),tile('Мои ошибки','вопросов: '+m.length,()=>start(shuf(m).slice(0,30),'train')),tile('Ловушки','где чаще путают',()=>start(pick(Q.filter(q=>q.h),20),'train')),tile('Избранное','вопросов: '+f.length,()=>start(shuf(f),'train')),tile('Только новые','ещё не видели: '+Q.filter(q=>!st(q.id).n).length,()=>start(pick(Q.filter(q=>!st(q.id).n),20),'train')),tile('Быстрые 10','пара минут',()=>start(pick(Q,10),'train')));add($,g)}
+function topics(){add($,el('h1','Темы по важности'),el('p','Вопрос считается выученным после двух верных ответов подряд.','m'));
+ Object.keys(T).sort((a,b)=>T[b][1]-T[a][1]).forEach(t=>{const qs=Q.filter(q=>q.t===t),p=mastery(qs),x=el('button',null,'',()=>start(pick(qs,20),'train'));add(x,add(el('div',null,'row'),el('span',T[t][0]),el('small',p+'% из '+qs.length)),el('div',['','обычная','важная','очень важная'][T[t][1]],T[t][1]===3?'hot':'m'),bar(p));add($,x)})}
+function ref(){const k=V.k||'signs';add($,el('h1','Справочник'),chips([['signs','Знаки'],['mark','Разметка'],['cheat','Цифры'],['aid','Первая помощь'],['fines','Штрафы']],k,k=>go('ref',{k})));
+ const item=(img,code,name)=>{const c=el('div',null,'card sign'),im=el('img');im.src=I[img];im.alt=name;im.loading='lazy';return add(c,im,add(el('div'),el('b',code),el('div',name)))};
+ if(k==='signs'||k==='mark'){const src=k==='signs'?SG:MK,pre=k==='signs'?'':'m',find=el('input'),list=el('div');find.type='search';find.placeholder='Поиск: номер или название';find.value=V.f||'';find.setAttribute('aria-label','Поиск');
+  const fill=()=>{list.textContent='';const f=(V.f||'').trim().toLowerCase();for(const c in src){if(f?!(c+' '+src[c]).toLowerCase().includes(f):k==='signs'&&c.split('.')[0]!==V.g)continue;add(list,item(pre+c,c,src[c]))}if(f&&!list.firstChild)add(list,el('p','Ничего не найдено. Попробуйте другое слово или номер.','m'))};
+  find.oninput=()=>{V.f=find.value;fill()};add($,find);
+  if(k==='signs'){V.g=V.g||'1';add($,chips(Object.entries(GROUPS),V.g,g=>go('ref',{k,g})),el('button','Учить группу «'+GROUPS[V.g]+'»','p',()=>start(pick(Q.filter(q=>q.t==='card'&&q.i.split('.')[0]===V.g),20),'train')))}
+  else add($,el('button','Учить разметку','p',()=>start(pick(Q.filter(q=>q.t==='mark'),20),'train')));
+  add($,list);fill();
+  if(k==='mark')add($,el('h2','Вертикальная разметка'),table([['Опасные элементы сооружений','2.1'],['Нижний край пролётов тоннелей и мостов','2.2'],['Круглые тумбы на островках','2.3'],['Направляющие столбики','2.4'],['Ограждения на опасных участках','2.5'],['Ограждения на прочих участках','2.6'],['Бордюры на опасных участках и островках','2.7']]))}
+ else if(k==='cheat'){for(const n in CHEAT)add($,el('h2',n),table(CHEAT[n]))}
+ else if(k==='aid'){AID.forEach(a=>add($,add(el('div',null,'card'),el('b',a[0]),el('div',a[1]))));add($,el('button','Проверить себя','p',()=>start(pick(Q.filter(q=>q.t==='first'),20),'train')),el('p','Краткая памятка из общих правил первой помощи, этого раздела нет в книге ПДД. Она не заменяет курс с инструктором.','m'))}
+ else{add($,el('p','Суммы в МРП. В 2026 году 1 МРП = 4325 ₸, с 1 января 2027 года значение меняется.','m'),table(FINES),el('button','Проверить себя','p',()=>start(pick(Q.filter(q=>q.t==='law'),20),'train')),el('p','По КоАП РК, взято из сводки gurupdd.kz в декабре 2026 года. Перед оплатой или спором сверьтесь с кодексом на adilet.zan.kz.','m'))}}
+function stats(){add($,el('h1','Прогресс'));
+ const all=Object.values(S),n=all.reduce((a,s)=>a+s.n,0),w=all.reduce((a,s)=>a+s.w,0);
+ add($,table([['Всего ответов',n],['Верных',n?Math.round(100*(n-w)/n)+'%':'—'],['Выучено вопросов',Q.filter(q=>st(q.id).s>=2).length+' из '+Q.length],['Дней подряд',streak()]]));
+ const days=el('div',null,'days'),max=Math.max(O.goal,...[...Array(14)].map((_,i)=>D[day()-i]||0));
+ for(let i=13;i>=0;i--){const d=day()-i,v=D[d]||0,c=el('div'),b=el('i');b.style.height=(v/max*70)+'px';c.title=v;add(c,el('span',v||''),b,el('span',new Date(d*864e5).getUTCDate()));add(days,c)}
+ add($,el('h2','Ответы за 14 дней'),add(el('div',null,'card'),days));
+ const weak=Object.keys(T).map(t=>[t,Q.filter(q=>q.t===t&&st(q.id).n)]).filter(x=>x[1].length).map(([t,qs])=>[t,Math.round(100*qs.reduce((a,q)=>a+st(q.id).w,0)/qs.reduce((a,q)=>a+st(q.id).n,0))]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,3);
+ if(weak.length){add($,el('h2','Слабые места'));weak.forEach(([t,p])=>add($,el('button',T[t][0]+' · ошибок '+p+'%','',()=>start(pick(Q.filter(q=>q.t===t),20),'train'))))}
+ add($,el('h2','Пробные экзамены'));
+ if(H.length)add($,table(H.slice(-10).reverse().map(h=>[h.d,h.ok+' из '+h.n+(h.ok>=32?' — сдан':' — не сдан')])));else add($,el('p','Пройдите первый пробный экзамен, и результат появится здесь.','m'))}
+function settings(){add($,el('h1','Настройки'));const set=(k,v)=>{O[k]=v;save();look();draw()};
+ add($,el('h2','Тема'),chips([['auto','Как в системе'],['light','Светлая'],['dark','Тёмная']],O.theme,v=>set('theme',v)),el('h2','Размер текста'),chips([[0,'Обычный'],[1,'Крупный']],O.big,v=>set('big',v)),el('h2','Цель на день'),chips([[20,'20'],[30,'30'],[50,'50'],[100,'100']],O.goal,v=>set('goal',v)),el('h2','После верного ответа'),chips([[0,'Ждать кнопку'],[1,'Сразу дальше']],O.auto,v=>set('auto',v)),el('h2','Дата экзамена'));
+ const d=el('input');d.type='date';d.value=O.exam;d.setAttribute('aria-label','Дата экзамена');d.onchange=()=>{O.exam=d.value;save()};add($,d);
+ add($,el('h2','Данные'),el('button','Перенести прогресс','',()=>go('backup')),el('button',V.ask?'Точно удалить весь прогресс?':'Сбросить прогресс',V.ask?'no':'',()=>{if(V.ask){S={};H=[];D={};F=[];save();try{localStorage.removeItem(KEY+'s')}catch(e){}go('settings')}else{V.ask=1;draw()}}),
+ el('p','Вопросы учебные — это не официальные билеты СпецЦОНа. Основа: книга ПДД РК 2023 года. Важность тем — оценка автора. Перед экзаменом сверьтесь с действующей редакцией правил.','m'))}
+function backup(){add($,el('h1','Перенести прогресс'),el('button','← Назад','',()=>go('settings')),el('p','Скопируйте весь текст из поля и сохраните его, например в заметках. На другом устройстве вставьте его сюда и нажмите «Загрузить».'));
+ const t=el('textarea');t.value=dump();t.rows=8;t.setAttribute('aria-label','Текст прогресса');const msg=el('p','');
+ add($,t,el('button','Выделить всё','',()=>t.select()),el('button','Загрузить из поля','',()=>{try{const d=JSON.parse(t.value);if(!d||typeof d.S!=='object'||!Array.isArray(d.H))throw 0;loadData(d);save();look();msg.textContent='Прогресс загружен.'}catch(e){msg.textContent='Не получилось: это не текст прогресса.'}}),msg)}
+function quitBar(label){const t=el('div',null,'top');add(t,add(el('div',null,'row'),el('button','✕ Выйти','',()=>go('home')),el('small',label)));return t}
+function examView(){const i=V.i,q=BY.get(V.ids[i]),n=V.ids.length,done=V.ans.filter(a=>a!==null).length,move=j=>{V.i=j;V.ask=0;draw();top0()};
+ const t=el('div',null,'top'),x=el('div',null,'xbar'),clock=el('b');add(x,el('span','Вопрос '+(i+1)+' / '+n),el('span','Отвечено '+done),clock);add($,add(t,x));
  const tick=()=>{const s=Math.max(0,Math.round((V.end-Date.now())/1000));clock.textContent='⏱ '+String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');if(!s)finish()};tick();if(V.v!=='quiz')return;timer=setInterval(tick,1000);
- const grid=el('div',null,'grid');V.ids.forEach((id,j)=>grid.appendChild(el('button',String(j+1),(V.ans[j]!==null?'done ':'')+(j===i?'cur':''),()=>move(j))));$.appendChild(grid);
- const c=el('div',null,'card');if(q.s)c.appendChild(scene(q.s));if(q.i){const im=el('img',null,'pic');im.src=I[q.i];im.alt='Рисунок к вопросу';c.appendChild(im)}c.appendChild(el('p',q.q,'qt'));
- V.ord[i].forEach((k,pos)=>c.appendChild(el('button',(pos+1)+'. '+q.o[k],V.ans[i]===k?'sel':'',()=>{V.ans[i]=k;V.ask=0;draw()})));$.appendChild(c);
- const nav=el('div',null,'row');add(nav,el('button','← Назад','',()=>move((i+n-1)%n)),el('button','Далее →','p',()=>move((i+1)%n)));$.appendChild(nav);
- $.appendChild(el('button',V.ask?'Точно завершить? Без ответа: '+(n-done):'Завершить экзамен','end',()=>{if(V.ask||done===n)finish();else{V.ask=1;draw()}}))}
-else if(v==='quiz'){const i=V.i,q=BY.get(V.ids[i]),ex=false,a=V.ans[i];
- const top=el('div',null,'row'),clock=el('b');add(top,el('small','Вопрос '+(i+1)+' из '+V.ids.length),clock);$.appendChild(top);
- if(ex){const tick=()=>{const s=Math.max(0,Math.round((V.end-Date.now())/1000));clock.textContent=(s/60|0)+':'+String(s%60).padStart(2,'0');if(!s)finish()};tick();if(V.v!=='quiz')return;timer=setInterval(tick,1000)}
- const c=card(q);$.appendChild(c);
- V.ord[i].forEach(k=>{let cls='';if(a!==null){if(ex){if(a===k)cls='sel'}else cls=k===0?'ok':a===k?'no':''}
-  const mark=cls==='ok'?'✓ ':cls==='no'?'✗ ':'';
-  c.appendChild(el('button',mark+q.o[k],cls,()=>{if(!ex&&V.ans[i]!==null)return;V.ans[i]=k;if(!ex)record(q,k===0);draw()}))});
- if(!ex&&a!==null){const e=el('div',null,'card');add(e,el('b',a===0?'Верно':'Неверно'),el('div',q.e));$.appendChild(e)}
- if(a!==null||ex)$.appendChild(el('button',i+1<V.ids.length?'Дальше':'Завершить','p',()=>{if(i+1<V.ids.length){V.i++;draw();scrollTo(0,0)}else finish()}));
- if(ex&&i)$.appendChild(el('button','Назад','',()=>{V.i--;draw()}));
- $.appendChild(el('button','Выйти в меню','',()=>go('home')))}
-else if(v==='result'){const n=V.ids.length,done=V.ans.filter(a=>a!==null).length,ok=V.ans.filter(a=>a===0).length,c=el('div',null,'card');
- add(c,el('div',ok+' из '+n,'big'),el('p',V.mode==='exam'?(ok>=32?'Сдано. Проходной балл — 32 из 40.':'Не сдано. Нужно 32 из 40, не хватило '+(32-ok)+'.'):'Отвечено: '+done+'.'));$.appendChild(c);
- add($,el('button','В меню','p',()=>go('home')));
- const bad=V.ids.map((id,i)=>[BY.get(id),V.ans[i]]).filter(x=>x[1]!==0);if(bad.length)$.appendChild(el('h2','Разбор ошибок'));
- bad.forEach(([q,a])=>{const c=card(q);add(c,el('div','Ваш ответ: '+(a===null?'нет ответа':q.o[a])),el('div','Правильно: '+q.o[0]),el('small',q.e));$.appendChild(c)})}
-else if(v==='signs'){add($,el('h1','Дорожные знаки'),el('button','В меню','p',()=>go('home')));
- const G={1:'Предупреждающие',2:'Приоритета',3:'Запрещающие',4:'Предписывающие',5:'Информационно-указательные',6:'Сервиса',7:'Таблички'};
- if(!V.g){for(const g in G){const qs=Q.filter(q=>q.t==='card'&&q.i.split('.')[0]===g);$.appendChild(el('button',G[g]+' · '+qs.length+' (выучено '+mastery(qs)+'%)','',()=>{V.g=g;draw();scrollTo(0,0)}))}}
- else{add($,el('h2',G[V.g]),el('button','Учить эту группу','',()=>start(pick(Q.filter(q=>q.t==='card'&&q.i.split('.')[0]===V.g),20),'train')),el('button','Другая группа','',()=>go('signs')));
-  for(const k in SG)if(k.split('.')[0]===V.g){const c=el('div',null,'card sign'),im=el('img');im.src=I[k];im.alt=SG[k];add(c,im,add(el('div'),el('b',k),el('div',SG[k])));$.appendChild(c)}}}
-else if(v==='mark'){add($,el('h1','Дорожная разметка'),el('button','В меню','p',()=>go('home')));M.forEach((s,n)=>{const im=el('img',null,'page');im.src=s;im.alt='Разметка, лист '+(n+1);$.appendChild(im)})}
-else if(v==='backup'){add($,el('h1','Перенести прогресс'),el('button','В меню','p',()=>go('home')),el('p','Перед удалением старой версии скопируйте весь текст из поля и сохраните его, например в заметках. В новой версии вставьте его сюда и нажмите «Загрузить».'));
- const t=el('textarea');t.value=JSON.stringify({S,H,D});t.rows=8;const msg=el('p','');
- add($,t,el('button','Выделить всё','',()=>t.select()),el('button','Загрузить из поля','',()=>{try{const d=JSON.parse(t.value);if(!d||typeof d.S!=='object'||!Array.isArray(d.H))throw 0;S=d.S;H=d.H;D=d.D||{};save();msg.textContent='Прогресс загружен.'}catch(e){msg.textContent='Не получилось: это не текст прогресса.'}}),msg)}
-else{add($,el('h1','Шпаргалка'),el('button','В меню','p',()=>go('home')));
- const D={'Расстояния: остановка и стоянка':[['Остановка от перекрёстка','30 м'],['Остановка перед пешеходным переходом','5 м'],['Остановка от остановки автобуса','15 м'],['Стоянка от ж/д переезда','50 м'],['До сплошной линии','3 м']],
- 'Обгон, разворот, видимость':[['Обгон перед ж/д переездом','100 м'],['Разворот запрещён при видимости менее','100 м'],['Остановка у опасного поворота: видимость менее','100 м'],['Недостаточная видимость: менее','300 м']],
- 'Свет, знак аварийки, сцепка':[['Переключить дальний на ближний','150 м'],['Знак аварийной остановки в городе / вне','15 / 30 м'],['Гибкая / жёсткая сцепка','4–6 / до 4 м']],
- 'Скорость, км/ч':[['Город: легковые / грузовые и автобусы','60 / 50'],['Жилая зона','20'],['Легковые: магистраль / с разделит. / обычная','140 / 110 / 100'],['До 3,5 т, микроавтобусы','110 / 100 / 90'],['С прицепом, свыше 3,5 т','90 / 80 / 70'],['Буксировка','50'],['Люди в кузове','60']],
- 'Регулировщик':[['Рука вверх','всем стоп'],['Грудь или спина, руки в стороны/вниз','стоп'],['Бок, руки в стороны/вниз','прямо и направо'],['Рука вперёд, левый бок','во все стороны'],['Рука вперёд, грудь','только направо'],['Рука вперёд, спина или правый бок','стоп']]};
- for(const k in D){$.appendChild(el('h2',k));const c=el('div',null,'card'),t=el('table');D[k].forEach(r=>{const tr=el('tr');add(tr,el('td',r[0]),el('td',r[1]));t.appendChild(tr)});add(c,t);$.appendChild(c)}}
-}
-const boot=d=>{if(d&&d.V){V=d.V;S=d.S||S;H=d.H||H;D=d.D||D}draw()};
-window.claude?.hot?.snapshot?.(()=>({V,S,H,D}));
+ const grid=el('div',null,'grid');V.ids.forEach((id,j)=>grid.appendChild(el('button',String(j+1),(V.ans[j]!==null?'done ':'')+(j===i?'cur':''),()=>move(j))));add($,grid);
+ const c=el('div',null,'card');pics(c,q);add(c,el('p',q.q,'qt'));
+ V.ord[i].forEach((k,pos)=>add(c,el('button',(pos+1)+'. '+q.o[k],V.ans[i]===k?'sel':'',()=>{V.ans[i]=k;V.ask=0;draw()})));add($,c);
+ add($,add(el('div',null,'row'),el('button','← Назад','center',()=>move((i+n-1)%n)),el('button','Далее →','p',()=>move((i+1)%n))),
+ el('button',V.ask?'Точно завершить? Без ответа: '+(n-done):'Завершить экзамен','center',()=>{if(V.ask||done===n)finish();else{V.ask=1;draw()}}))}
+function trainView(){const i=V.i,q=BY.get(V.ids[i]),a=V.ans[i],n=V.ids.length,t=quitBar('Вопрос '+(i+1)+' из '+n+' · верно '+V.ans.filter(x=>x===0).length);add(t,bar((i+(a!==null))*100/n));add($,t);
+ const next=()=>{if(i+1<n){V.i++;draw();top0()}else finish()};
+ const c=card(q);add($,c);
+ V.ord[i].forEach(k=>{const cls=a===null?'':k===0?'ok':a===k?'no':'';add(c,el('button',(cls==='ok'?'✓ ':cls==='no'?'✗ ':'')+q.o[k],cls,()=>{if(V.ans[i]!==null)return;V.ans[i]=k;record(q,k===0);draw();if(O.auto&&k===0){const s=V;setTimeout(()=>{if(V===s&&V.i===i)next()},700)}}))});
+ add(c,star(q));
+ if(a!==null){add($,add(el('div',null,'card'),el('b',a===0?'Верно':'Неверно'),el('div',q.e)),el('button',i+1<n?'Дальше':'Завершить','p',next))}}
+function result(){const n=V.ids.length,done=V.ans.filter(a=>a!==null).length,ok=V.ans.filter(a=>a===0).length,c=el('div',null,'card');
+ add(c,el('div',ok+' из '+n,'big'),el('p',V.mode==='exam'?(ok>=32?'Сдано. Проходной балл — 32 из 40.':'Не сдано. Нужно 32 из 40, не хватило '+(32-ok)+'.'):'Отвечено: '+done+'.'));add($,c,el('button','В меню','p',()=>go('home')));
+ const bad=V.ids.map((id,i)=>[BY.get(id),V.ans[i]]).filter(x=>x[1]!==0);if(bad.length){add($,el('button','Повторить эти '+bad.length,'center',()=>start(shuf(bad.map(x=>x[0])),'train')),el('h2','Разбор ошибок'))}
+ bad.forEach(([q,a])=>{const c=card(q);add(c,el('div','Ваш ответ: '+(a===null?'нет ответа':q.o[a])),el('div','Правильно: '+q.o[0]),el('small',q.e),star(q));add($,c)})}
+const VIEWS={home,topics,ref,stats,settings,backup,result,quiz:()=>V.mode==='exam'?examView():trainView()};
+function draw(){clearInterval(timer);$.textContent='';keep();VIEWS[V.v]();
+ document.querySelector('nav')?.remove();
+ if(TABS.some(t=>t[0]===V.v)){const nv=el('nav');TABS.forEach(([v,ic,name])=>{const b=el('button',null,V.v===v?'on':'',()=>go(v));add(b,el('span',ic),document.createTextNode(name));add(nv,b)});document.body.appendChild(nv)}}
+const boot=d=>{if(d&&d.V){V=d.V;if(d.data)loadData(d.data)}look();draw()};
+window.claude?.hot?.snapshot?.(()=>({V,data:{S,H,D,F,O}}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 </script></body></html>
