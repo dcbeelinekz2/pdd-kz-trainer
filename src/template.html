@@ -18,26 +18,34 @@ small,.m{color:var(--mut);font-size:13px}.hot{color:var(--hot);font-weight:600;f
 .scene{display:block;width:100%;border-radius:10px;margin:6px 0}.qt{font-weight:600;font-size:17px}
 .xbar{display:flex;justify-content:space-between;background:var(--ac);color:var(--bg);padding:10px 12px;border-radius:10px;position:sticky;top:env(safe-area-inset-top);z-index:2}
 .grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:8px 0}.grid button{margin:0;padding:5px 0;text-align:center;font-size:12px;border-radius:6px}.grid .done{background:var(--ac);color:var(--bg)}.grid .cur{border:3px solid var(--hot)}
+.sign{display:flex;gap:12px;align-items:center}.sign img{width:84px;max-height:84px;object-fit:contain;background:#fff;border-radius:8px;padding:4px;flex:none}
+.page{display:block;width:100%;border-radius:10px;margin-bottom:10px}textarea{width:100%;font:13px monospace;background:var(--card);color:var(--tx);border:1px solid var(--ln);border-radius:10px;padding:8px}
 button.end{text-align:center}
 </style></head><body><main id="app"><h1>Тренажёр ПДД Казахстана</h1><p>Загрузка…</p></main><script>
 /*DATA*/
-const KEY='pddkz1';let S={},H=[],V={v:'home'},timer;
-try{const d=JSON.parse(localStorage.getItem(KEY));if(d){S=d.S||{};H=d.H||[]}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,H}))}catch(e){}};
+const KEY='pddkz1';let S={},H=[],D={},V={v:'home'},timer;
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d){S=d.S||{};H=d.H||[];D=d.D||{}}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,H,D}))}catch(e){}};
+const BY=new Map(Q.map(q=>[q.id,q]));
+const day=(t=Date.now())=>Math.floor((t-new Date(t).getTimezoneOffset()*6e4)/864e5);
+const due=()=>Q.filter(q=>st(q.id).n&&st(q.id).due<=day());
+const streak=()=>{let d=day(),n=0;if(!D[d])d--;while(D[d]){n++;d--}return n};
+const GAP=[0,1,3,7,14,30];
 const $=document.getElementById('app'),shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const st=id=>S[id]||{n:0,w:0,s:0};
 const mistakes=()=>Q.filter(q=>st(q.id).w&&st(q.id).s<2);
-const weight=q=>{const s=st(q.id);let w=T[q.t][1]*(q.h?2:1);if(!s.n)w*=1.5;else if(s.s<2&&s.w)w*=4;else w/=1+s.s*2;return w};
+const base=q=>T[q.t][1]*(q.h?2:1)*(q.w||1);
+const weight=q=>{const s=st(q.id);let w=base(q);if(!s.n)w*=1.5;else if(s.s<2&&s.w)w*=4;else w/=1+s.s*2;return w};
 const pick=(pool,n)=>pool.map(q=>[Math.random()**(1/weight(q)),q]).sort((a,b)=>b[0]-a[0]).slice(0,n).map(x=>x[1]);
 const mastery=qs=>Math.round(100*qs.reduce((a,q)=>a+Math.min(st(q.id).s,2)/2,0)/qs.length);
-const readiness=()=>{let a=0,b=0;Q.forEach(q=>{const w=T[q.t][1]*(q.h?2:1);b+=w;a+=w*Math.min(st(q.id).s,2)/2});return Math.round(100*a/b)};
-function record(q,ok){const s=st(q.id);S[q.id]={n:s.n+1,w:s.w+(ok?0:1),s:ok?s.s+1:0};save()}
+const readiness=()=>{let a=0,b=0;Q.forEach(q=>{const w=base(q);b+=w;a+=w*Math.min(st(q.id).s,2)/2});return Math.round(100*a/b)};
+function record(q,ok){const s=st(q.id);const run=ok?s.s+1:0;S[q.id]={n:s.n+1,w:s.w+(ok?0:1),s:run,due:day()+GAP[Math.min(run,5)]};D[day()]=(D[day()]||0)+1;save()}
 function start(list,mode){if(!list.length)return;V={v:'quiz',mode,ids:list.map(q=>q.id),ord:list.map(()=>shuf([0,1,2])),i:0,ans:list.map(()=>null),end:mode==='exam'?Date.now()+40*60000:0};draw();scrollTo(0,0)}
-function exam(){const share={pere:7,stop:5,obgon:5,signal:5,znak:7,speed:3,manevr:3,prior:2,duty:1,light:1,other:1};let l=[];for(const t in share){const all=Q.filter(q=>q.t===t),a=pick(all.filter(q=>q.i||q.s),share[t]);l=l.concat(a,pick(all.filter(q=>!q.i&&!q.s),share[t]-a.length))};start(shuf(l),'exam')}
+function exam(){const share={pere:7,stop:5,obgon:5,signal:5,znak:4,card:3,speed:3,manevr:3,prior:2,duty:1,light:1,other:1};let l=[];for(const t in share){const all=Q.filter(q=>q.t===t),a=pick(all.filter(q=>q.i||q.s),share[t]);l=l.concat(a,pick(all.filter(q=>!q.i&&!q.s),share[t]-a.length))};start(shuf(l),'exam')}
 function el(tag,txt,cls,on){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;if(on)e.onclick=on;return e}
 function add(...x){const p=x[0];x.slice(1).forEach(c=>c&&p.appendChild(c));return p}
 const go=v=>{V={v};draw();scrollTo(0,0)};
-function finish(){if(V.mode==='exam'){const ok=V.ids.reduce((a,id,i)=>{const r=V.ans[i]===0;record(Q[id],r);return a+r},0);H.push({d:new Date().toLocaleDateString('ru'),ok,n:V.ids.length});H=H.slice(-20);save()}V={...V,v:'result'};draw();scrollTo(0,0)}
+function finish(){if(V.mode==='exam'){const ok=V.ids.reduce((a,id,i)=>{const r=V.ans[i]===0;record(BY.get(id),r);return a+r},0);H.push({d:new Date().toLocaleDateString('ru'),ok,n:V.ids.length});H=H.slice(-20);save()}V={...V,v:'result'};draw();scrollTo(0,0)}
 function scene(s){const NS='http://www.w3.org/2000/svg',g=document.createElementNS(NS,'svg');g.setAttribute('viewBox','0 0 360 260');g.setAttribute('class','scene');g.setAttribute('role','img');g.setAttribute('aria-label','Схема дорожной ситуации');
 const R=(x,y,w,h,f,r)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" rx="${r||0}"/>`,L=(d,c,w,x)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" ${x||''}/>`,TX=(x,y,t,z,c)=>`<text x="${x}" y="${y}" font-size="${z||14}" font-weight="700" text-anchor="middle" fill="${c||'#111'}">${t}</text>`;
 const car=(x,y,a,c,label,len)=>`<g transform="translate(${x} ${y}) rotate(${a})">${R(-14,-(len||46)/2,28,len||46,c,7)}${R(-10,-(len||46)/2+9,20,9,'#dbe9ff',2)}${R(-10,(len||46)/2-12,20,7,'#dbe9ff',2)}</g>${label?TX(x,y+5,label,12,'#fff'):''}`;
@@ -65,13 +73,16 @@ function draw(){clearInterval(timer);$.textContent='';const v=V.v;
 if(v==='home'){$.appendChild(el('h1','Тренажёр ПДД Казахстана'));
  const r=readiness(),c=el('div',null,'card');const b=el('div',null,'bar');add(b,el('i'));b.firstChild.style.width=r+'%';
  add(c,el('div','Готовность','m'),el('div',r+'%','big'),b,el('small','Вопрос считается выученным после двух верных ответов подряд. Сложные темы весят больше.'));$.appendChild(c);
+ const today=D[day()]||0,dd=due(),goal=el('div',null,'card'),gb=el('div',null,'bar');add(gb,el('i'));gb.firstChild.style.width=Math.min(100,today*100/30)+'%';
+ add(goal,el('div','Сегодня: '+today+' из 30 вопросов · дней подряд: '+streak()),gb);$.appendChild(goal);
+ if(dd.length)$.appendChild(el('button','Повторить сегодня · '+dd.length,'p',()=>start(shuf(dd).slice(0,20),'train')));
  const m=mistakes().length;
- add($,el('button','Умная тренировка · 20 вопросов','p',()=>start(pick(Q,20),'train')),el('button','Пробный экзамен · 40 вопросов, 40 минут','',exam),el('button','Только ловушки · 20 вопросов','',()=>start(pick(Q.filter(q=>q.h),20),'train')),el('button',m?'Мои ошибки · '+m:'Мои ошибки · пока нет','',()=>start(shuf(mistakes()).slice(0,30),'train')),el('button','Шпаргалка: цифры и ловушки','',()=>go('sheet')));
+ add($,el('button','Умная тренировка · 20 вопросов','p',()=>start(pick(Q,20),'train')),el('button','Пробный экзамен · 40 вопросов, 40 минут','',exam),el('button','Только ловушки · 20 вопросов','',()=>start(pick(Q.filter(q=>q.h),20),'train')),el('button',m?'Мои ошибки · '+m:'Мои ошибки · пока нет','',()=>start(shuf(mistakes()).slice(0,30),'train')),el('button','Шпаргалка: цифры и ловушки','',()=>go('sheet')),el('button','Справочник знаков · '+Object.keys(SG).length,'',()=>go('signs')),el('button','Дорожная разметка','',()=>go('mark')),el('button','Перенести прогресс','',()=>go('backup')));
  $.appendChild(el('h2','Темы по важности'));
  for(const t in T){const qs=Q.filter(q=>q.t===t),p=mastery(qs),x=el('button',null,'',()=>start(pick(qs,qs.length),'train')),row=el('div',null,'row');add(row,el('span',T[t][0]),el('small',p+'% из '+qs.length));const b=el('div',null,'bar');add(b,el('i'));b.firstChild.style.width=p+'%';add(x,row,el('div',['','обычная','важная','очень важная'][T[t][1]],T[t][1]===3?'hot':'m'),b);$.appendChild(x)}
  if(H.length){$.appendChild(el('h2','Пробные экзамены'));const c=el('div',null,'card');H.slice(-5).reverse().forEach(h=>c.appendChild(el('div',h.d+': '+h.ok+' из '+h.n+(h.ok>=32?' — сдан':' — не сдан'))));$.appendChild(c)}
  $.appendChild(el('p','Вопросы учебные, составлены по книге ПДД РК (2023) — это не официальные билеты СпецЦОНа. Важность тем — экспертная оценка, не официальная статистика. Перед экзаменом сверьтесь с действующей редакцией правил.','m'))}
-else if(v==='quiz'&&V.mode==='exam'){const i=V.i,q=Q[V.ids[i]],n=V.ids.length,done=V.ans.filter(a=>a!==null).length,move=j=>{V.i=j;V.ask=0;draw();scrollTo(0,0)};
+else if(v==='quiz'&&V.mode==='exam'){const i=V.i,q=BY.get(V.ids[i]),n=V.ids.length,done=V.ans.filter(a=>a!==null).length,move=j=>{V.i=j;V.ask=0;draw();scrollTo(0,0)};
  const bar=el('div',null,'xbar'),clock=el('b');add(bar,el('span','Вопрос '+(i+1)+' / '+n),el('span','Отвечено '+done),clock);$.appendChild(bar);
  const tick=()=>{const s=Math.max(0,Math.round((V.end-Date.now())/1000));clock.textContent='⏱ '+String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');if(!s)finish()};tick();if(V.v!=='quiz')return;timer=setInterval(tick,1000);
  const grid=el('div',null,'grid');V.ids.forEach((id,j)=>grid.appendChild(el('button',String(j+1),(V.ans[j]!==null?'done ':'')+(j===i?'cur':''),()=>move(j))));$.appendChild(grid);
@@ -79,7 +90,7 @@ else if(v==='quiz'&&V.mode==='exam'){const i=V.i,q=Q[V.ids[i]],n=V.ids.length,do
  V.ord[i].forEach((k,pos)=>c.appendChild(el('button',(pos+1)+'. '+q.o[k],V.ans[i]===k?'sel':'',()=>{V.ans[i]=k;V.ask=0;draw()})));$.appendChild(c);
  const nav=el('div',null,'row');add(nav,el('button','← Назад','',()=>move((i+n-1)%n)),el('button','Далее →','p',()=>move((i+1)%n)));$.appendChild(nav);
  $.appendChild(el('button',V.ask?'Точно завершить? Без ответа: '+(n-done):'Завершить экзамен','end',()=>{if(V.ask||done===n)finish();else{V.ask=1;draw()}}))}
-else if(v==='quiz'){const i=V.i,q=Q[V.ids[i]],ex=false,a=V.ans[i];
+else if(v==='quiz'){const i=V.i,q=BY.get(V.ids[i]),ex=false,a=V.ans[i];
  const top=el('div',null,'row'),clock=el('b');add(top,el('small','Вопрос '+(i+1)+' из '+V.ids.length),clock);$.appendChild(top);
  if(ex){const tick=()=>{const s=Math.max(0,Math.round((V.end-Date.now())/1000));clock.textContent=(s/60|0)+':'+String(s%60).padStart(2,'0');if(!s)finish()};tick();if(V.v!=='quiz')return;timer=setInterval(tick,1000)}
  const c=card(q);$.appendChild(c);
@@ -93,8 +104,17 @@ else if(v==='quiz'){const i=V.i,q=Q[V.ids[i]],ex=false,a=V.ans[i];
 else if(v==='result'){const n=V.ids.length,done=V.ans.filter(a=>a!==null).length,ok=V.ans.filter(a=>a===0).length,c=el('div',null,'card');
  add(c,el('div',ok+' из '+n,'big'),el('p',V.mode==='exam'?(ok>=32?'Сдано. Проходной балл — 32 из 40.':'Не сдано. Нужно 32 из 40, не хватило '+(32-ok)+'.'):'Отвечено: '+done+'.'));$.appendChild(c);
  add($,el('button','В меню','p',()=>go('home')));
- const bad=V.ids.map((id,i)=>[Q[id],V.ans[i]]).filter(x=>x[1]!==0);if(bad.length)$.appendChild(el('h2','Разбор ошибок'));
+ const bad=V.ids.map((id,i)=>[BY.get(id),V.ans[i]]).filter(x=>x[1]!==0);if(bad.length)$.appendChild(el('h2','Разбор ошибок'));
  bad.forEach(([q,a])=>{const c=card(q);add(c,el('div','Ваш ответ: '+(a===null?'нет ответа':q.o[a])),el('div','Правильно: '+q.o[0]),el('small',q.e));$.appendChild(c)})}
+else if(v==='signs'){add($,el('h1','Дорожные знаки'),el('button','В меню','p',()=>go('home')));
+ const G={1:'Предупреждающие',2:'Приоритета',3:'Запрещающие',4:'Предписывающие',5:'Информационно-указательные',6:'Сервиса',7:'Таблички'};
+ if(!V.g){for(const g in G){const qs=Q.filter(q=>q.t==='card'&&q.i.split('.')[0]===g);$.appendChild(el('button',G[g]+' · '+qs.length+' (выучено '+mastery(qs)+'%)','',()=>{V.g=g;draw();scrollTo(0,0)}))}}
+ else{add($,el('h2',G[V.g]),el('button','Учить эту группу','',()=>start(pick(Q.filter(q=>q.t==='card'&&q.i.split('.')[0]===V.g),20),'train')),el('button','Другая группа','',()=>go('signs')));
+  for(const k in SG)if(k.split('.')[0]===V.g){const c=el('div',null,'card sign'),im=el('img');im.src=I[k];im.alt=SG[k];add(c,im,add(el('div'),el('b',k),el('div',SG[k])));$.appendChild(c)}}}
+else if(v==='mark'){add($,el('h1','Дорожная разметка'),el('button','В меню','p',()=>go('home')));M.forEach((s,n)=>{const im=el('img',null,'page');im.src=s;im.alt='Разметка, лист '+(n+1);$.appendChild(im)})}
+else if(v==='backup'){add($,el('h1','Перенести прогресс'),el('button','В меню','p',()=>go('home')),el('p','Перед удалением старой версии скопируйте весь текст из поля и сохраните его, например в заметках. В новой версии вставьте его сюда и нажмите «Загрузить».'));
+ const t=el('textarea');t.value=JSON.stringify({S,H,D});t.rows=8;const msg=el('p','');
+ add($,t,el('button','Выделить всё','',()=>t.select()),el('button','Загрузить из поля','',()=>{try{const d=JSON.parse(t.value);if(!d||typeof d.S!=='object'||!Array.isArray(d.H))throw 0;S=d.S;H=d.H;D=d.D||{};save();msg.textContent='Прогресс загружен.'}catch(e){msg.textContent='Не получилось: это не текст прогресса.'}}),msg)}
 else{add($,el('h1','Шпаргалка'),el('button','В меню','p',()=>go('home')));
  const D={'Расстояния: остановка и стоянка':[['Остановка от перекрёстка','30 м'],['Остановка перед пешеходным переходом','5 м'],['Остановка от остановки автобуса','15 м'],['Стоянка от ж/д переезда','50 м'],['До сплошной линии','3 м']],
  'Обгон, разворот, видимость':[['Обгон перед ж/д переездом','100 м'],['Разворот запрещён при видимости менее','100 м'],['Остановка у опасного поворота: видимость менее','100 м'],['Недостаточная видимость: менее','300 м']],
@@ -103,7 +123,7 @@ else{add($,el('h1','Шпаргалка'),el('button','В меню','p',()=>go('h
  'Регулировщик':[['Рука вверх','всем стоп'],['Грудь или спина, руки в стороны/вниз','стоп'],['Бок, руки в стороны/вниз','прямо и направо'],['Рука вперёд, левый бок','во все стороны'],['Рука вперёд, грудь','только направо'],['Рука вперёд, спина или правый бок','стоп']]};
  for(const k in D){$.appendChild(el('h2',k));const c=el('div',null,'card'),t=el('table');D[k].forEach(r=>{const tr=el('tr');add(tr,el('td',r[0]),el('td',r[1]));t.appendChild(tr)});add(c,t);$.appendChild(c)}}
 }
-const boot=d=>{if(d&&d.V){V=d.V;S=d.S||S;H=d.H||H}draw()};
-window.claude?.hot?.snapshot?.(()=>({V,S,H}));
+const boot=d=>{if(d&&d.V){V=d.V;S=d.S||S;H=d.H||H;D=d.D||D}draw()};
+window.claude?.hot?.snapshot?.(()=>({V,S,H,D}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 </script></body></html>

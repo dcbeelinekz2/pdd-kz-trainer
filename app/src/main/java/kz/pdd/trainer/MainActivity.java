@@ -13,6 +13,9 @@ public class MainActivity extends Activity {
         web = new WebView(this);
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
+        // увеличение щипком для страниц разметки
+        web.getSettings().setBuiltInZoomControls(true);
+        web.getSettings().setDisplayZoomControls(false);
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
     }

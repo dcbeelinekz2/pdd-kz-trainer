@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Собирает src/ в один HTML-файл для приложения."""
-import base64, json, pathlib
+import base64, json, pathlib, random
 
 root = pathlib.Path(__file__).parent
-T = {'pere':('Перекрёстки',3),'stop':('Остановка и стоянка',3),'obgon':('Обгон',3),'signal':('Светофор и регулировщик',3),'znak':('Дорожные знаки',2),'speed':('Скорость',2),'manevr':('Манёвры и полосы',2),'prior':('Переходы, переезды, приоритет',2),'duty':('Обязанности и ДТП',1),'light':('Свет и буксировка',1),'other':('Прочее',1)}
+T = {'pere':('Перекрёстки',3),'stop':('Остановка и стоянка',3),'obgon':('Обгон',3),'signal':('Светофор и регулировщик',3),'znak':('Дорожные знаки',2),'speed':('Скорость',2),'manevr':('Манёвры и полосы',2),'prior':('Переходы, переезды, приоритет',2),'duty':('Обязанности и ДТП',1),'light':('Свет и буксировка',1),'other':('Прочее',1),'card':('Все знаки: карточки',1)}
 
 def d(m, **k): return dict(k='d', m=m, **k)
 def v(t, **k): return dict(k='v', t=t, **k)
@@ -49,14 +49,24 @@ for line in (root/'src/questions.txt').read_text(encoding='utf-8').splitlines():
         if p[0].startswith(start): q['s'] = scene
     Q.append(q)
 
+# Карточки: по вопросу на каждый знак из src/signs.json
+signs = json.loads((root/'src/signs.json').read_text(encoding='utf-8'))
+rnd = random.Random(1)
+for code, name in signs.items():
+    group = code.split('.')[0]
+    near = sorted({n for c, n in signs.items() if c.split('.')[0] == group and n != name})
+    if len(near) < 2: near = sorted(set(signs.values()) - {name})
+    Q.append({'id':'z'+code,'t':'card','q':'Что означает этот знак?','o':[name]+rnd.sample(near,2),'e':f'Знак {code} «{name}».','h':0,'w':0.25,'i':code})
+
 I = {}
-for f in sorted((root/'src/img').iterdir()):
+for f in [*sorted((root/'src/img').iterdir()), *sorted((root/'src/signs').iterdir())]:
     mime = 'png' if f.suffix == '.png' else 'jpeg'
     I[f.stem] = f'data:image/{mime};base64,' + base64.b64encode(f.read_bytes()).decode()
 missing = [q['i'] for q in Q if 'i' in q and q['i'] not in I]
 assert not missing, f'нет картинок: {missing}'
 
-data = f'const T={json.dumps(T,ensure_ascii=False)},Q={json.dumps(Q,ensure_ascii=False)},I={json.dumps(I)};'
+M = ['data:image/jpeg;base64,' + base64.b64encode(f.read_bytes()).decode() for f in sorted((root/'src/marking').iterdir())]
+data = f'const SG={json.dumps(signs,ensure_ascii=False)},M={json.dumps(M)};const T={json.dumps(T,ensure_ascii=False)},Q={json.dumps(Q,ensure_ascii=False)},I={json.dumps(I)};'
 out = root/'app/src/main/assets/index.html'
 out.write_text((root/'src/template.html').read_text(encoding='utf-8').replace('/*DATA*/', data), encoding='utf-8')
 print('вопросов:', len(Q), 'с картинкой:', sum('i' in q or 's' in q for q in Q))
