@@ -49,6 +49,35 @@ for line in (root/'src/questions.txt').read_text(encoding='utf-8').splitlines():
         if p[0].startswith(start): q['s'] = scene
     Q.append(q)
 
+load = lambda name: json.loads((root/'src'/name).read_text(encoding='utf-8'))
+X, SD, MD = load('explain.json'), load('signdesc.json'), load('markdesc.json')
+# Что означает группа знаков — добавляется к объяснению карточки
+GROUP = {
+ '1':'Предупреждающий знак ничего не запрещает: он сообщает об опасном участке впереди, где нужно снизить скорость и быть готовым остановиться.',
+ '2':'Знак приоритета определяет, кто проезжает первым. Он важнее правила «помехи справа».',
+ '3':'Запрещающий знак вводит или отменяет ограничение. Нарушать его нельзя, кроме случаев, оговорённых для самого знака.',
+ '4':'Предписывающий знак указывает, куда или как разрешено двигаться. Другие варианты запрещены.',
+ '5':'Информационно-указательный знак вводит особый режим движения или сообщает о расположении объектов.',
+ '6':'Знак сервиса только сообщает об объекте рядом и ничего не предписывает.',
+ '7':'Табличка не действует сама по себе: она уточняет или ограничивает знак, вместе с которым стоит.'}
+REF = {}
+def ref(key):
+    if key not in REF:
+        kind, _, k = key.rpartition(':')
+        if kind == 'def': REF[key] = ['Определение из правил', X['defs'][k]]
+        elif kind == 'base': REF[key] = ['Основные положения по допуску ТС, из книги', X['base'][k]]
+        elif kind == 'sign': REF[key] = [f'Знак {k} в книге', SD[k]]
+        elif kind == 'mark': REF[key] = [f'Разметка {k} в книге', MD[k]]
+        else:
+            sec, point = k.split('.', 1)
+            REF[key] = [f'Правила, раздел {sec}, пункт {point}', X['rules'][k]]
+    return key
+for i, q in enumerate(Q):
+    q['e'] = X['why'].get(str(i), q['e'])
+    keys = X['refs'].get(str(i), [])
+    if keys: q['r'] = [ref(k) for k in dict.fromkeys(keys)]
+    if str(i) in X['hl']: q['l'] = X['hl'][str(i)]
+
 # Карточки: по вопросу на каждый знак из src/signs.json
 signs = json.loads((root/'src/signs.json').read_text(encoding='utf-8'))
 rnd = random.Random(1)
@@ -56,14 +85,14 @@ for code, name in signs.items():
     group = code.split('.')[0]
     near = sorted({n for c, n in signs.items() if c.split('.')[0] == group and n != name})
     if len(near) < 2: near = sorted(set(signs.values()) - {name})
-    Q.append({'id':'z'+code,'t':'card','q':'Что означает этот знак?','o':[name]+rnd.sample(near,2),'e':f'Знак {code} «{name}».','h':0,'w':0.25,'i':code})
+    Q.append({'id':'z'+code,'t':'card','q':'Что означает этот знак?','o':[name]+rnd.sample(near,2),'e':f'Знак {code} «{name}». {GROUP[group]}','h':0,'w':0.25,'i':code,**({'r':[ref('sign:'+code)]} if code in SD else {})})
 
 # Карточки разметки
 marks = json.loads((root/'src/marking.json').read_text(encoding='utf-8'))
 for code, name in marks.items():
     group = code.split('.')[0]
     near = sorted({n for c, n in marks.items() if n != name})
-    Q.append({'id':'m'+code,'t':'mark','q':'Что означает эта разметка?','o':[name]+rnd.sample(near,2),'e':f'Разметка {code}. {name}.','h':0,'w':0.4,'i':'m'+code})
+    Q.append({'id':'m'+code,'t':'mark','q':'Что означает эта разметка?','o':[name]+rnd.sample(near,2),'e':f'Разметка {code}. {name}.','h':0,'w':0.4,'i':'m'+code,'r':[ref('mark:'+code)]})
 
 I = {}
 for f in [*sorted((root/'src/img').iterdir()), *sorted((root/'src/signs').iterdir()), *sorted((root/'src/mark').iterdir())]:
@@ -72,7 +101,7 @@ for f in [*sorted((root/'src/img').iterdir()), *sorted((root/'src/signs').iterdi
 missing = [q['i'] for q in Q if 'i' in q and q['i'] not in I]
 assert not missing, f'нет картинок: {missing}'
 
-data = f'const SG={json.dumps(signs,ensure_ascii=False)},MK={json.dumps(marks,ensure_ascii=False)};const T={json.dumps(T,ensure_ascii=False)},Q={json.dumps(Q,ensure_ascii=False)},I={json.dumps(I)};'
+data = f'const REF={json.dumps(REF,ensure_ascii=False)},SD={json.dumps(SD,ensure_ascii=False)},MD={json.dumps(MD,ensure_ascii=False)},SG={json.dumps(signs,ensure_ascii=False)},MK={json.dumps(marks,ensure_ascii=False)};const T={json.dumps(T,ensure_ascii=False)},Q={json.dumps(Q,ensure_ascii=False)},I={json.dumps(I)};'
 out = root/'app/src/main/assets/index.html'
 out.write_text((root/'src/template.html').read_text(encoding='utf-8').replace('/*DATA*/', data), encoding='utf-8')
 print('вопросов:', len(Q), 'с картинкой:', sum('i' in q or 's' in q for q in Q))

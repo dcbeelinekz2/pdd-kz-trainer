@@ -34,6 +34,8 @@ textarea,input[type=search],input[type=date]{width:100%;font:inherit;background:
 .days{display:flex;align-items:flex-end;gap:4px;height:90px}.days div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:10px;color:var(--mut)}.days i{display:block;width:100%;background:var(--ac);border-radius:4px 4px 0 0}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--ln);display:flex;padding:4px 6px calc(4px + env(safe-area-inset-bottom));z-index:3}
 nav button{margin:0;border:0;background:none;text-align:center;font-size:12px;color:var(--mut);padding:4px 0}nav button span{display:block;font-size:20px;line-height:1.3}nav button.on{color:var(--ac);font-weight:700;background:var(--soft)}
+.why{border-left:5px solid var(--ok)}.why.bad{border-left-color:var(--no)}.why p{margin:8px 0}
+details{margin-top:8px;border-top:1px solid var(--ln);padding-top:8px}summary{cursor:pointer;color:var(--ac);font-weight:600;min-height:32px}details p{margin:6px 0;font-size:.92em}details p.hl{background:var(--soft);border-left:3px solid var(--mark);border-radius:4px;padding:6px 8px;font-weight:600}
 @media(prefers-reduced-motion:reduce){button:active{transform:none}}
 </style></head><body><main id="app"><h1>Тренажёр ПДД Казахстана</h1><p>Загрузка…</p></main><script>
 /*DATA*/
@@ -92,6 +94,13 @@ else{o+=R(0,80,360,100,'#596069')+L('M0 130H360','#fff',3,s.solid?'':'stroke-das
 g.innerHTML=o;return g}
 function pics(c,q){if(q.s)c.appendChild(scene(q.s));if(q.i){const im=el('img',null,'pic');im.src=I[q.i];im.alt='Рисунок к вопросу';c.appendChild(im)}}
 function star(q){const b=el('button',F.includes(q.id)?'★ В избранном':'☆ В избранное','link center',()=>{F=F.includes(q.id)?F.filter(x=>x!==q.id):[...F,q.id];save();b.textContent=F.includes(q.id)?'★ В избранном':'☆ В избранное'});return b}
+function rule(q,key){const [title,text]=REF[key],d=el('details'),lines=text.split('\n');add(d,el('summary',title));
+ let found=false;lines.forEach(l=>{const hit=lines.length>1&&q.l&&!found&&l.includes(q.l);if(hit)found=true;add(d,el('p',l,hit?'hl':''))});d.open=found||text.length<600;return d}
+function explain(q,a){const ok=a===0,c=el('div',null,'card why'+(ok?'':' bad'));add(c,el('b',ok?'✓ Верно':a===null?'Нет ответа':'✗ Неверно'));
+ if(!ok){add(c,el('p','Правильный ответ: '+q.o[0]));
+  const src=q.t==='card'?SG:q.id[0]==='m'?MK:null,code=src&&a!==null&&Object.keys(src).find(k=>src[k]===q.o[a]);
+  if(code){const im=el('img'),row=el('div',null,'sign');im.src=I[(src===MK?'m':'')+code];im.alt=q.o[a];add(c,add(row,im,el('small','Ваш вариант «'+q.o[a]+'» — это '+(src===MK?'разметка ':'знак ')+code+'.')))}}
+ add(c,el('p',q.e));(q.r||[]).forEach(k=>add(c,rule(q,k)));return c}
 function card(q){const c=el('div',null,'card');add(c,el('div',T[q.t][0]+(q.h?' · частая ловушка':''),q.h?'hot':'m'));pics(c,q);add(c,el('p',q.q,'qt'));return c}
 const bar=p=>{const b=el('div',null,'bar'),i=el('i');i.style.width=Math.min(100,p)+'%';add(b,i);return b};
 const tile=(title,sub,on)=>add(el('button',null,'',on),el('b',title),el('small',sub));
@@ -119,9 +128,9 @@ function home(){$.appendChild(el('h1','ПДД Казахстана'));
 function topics(){add($,el('h1','Темы по важности'),el('p','Вопрос считается выученным после двух верных ответов подряд.','m'));
  Object.keys(T).sort((a,b)=>T[b][1]-T[a][1]).forEach(t=>{const qs=Q.filter(q=>q.t===t),p=mastery(qs),x=el('button',null,'',()=>start(pick(qs,20),'train'));add(x,add(el('div',null,'row'),el('span',T[t][0]),el('small',p+'% из '+qs.length)),el('div',['','обычная','важная','очень важная'][T[t][1]],T[t][1]===3?'hot':'m'),bar(p));add($,x)})}
 function ref(){const k=V.k||'signs';add($,el('h1','Справочник'),chips([['signs','Знаки'],['mark','Разметка'],['cheat','Цифры'],['aid','Первая помощь'],['fines','Штрафы']],k,k=>go('ref',{k})));
- const item=(img,code,name)=>{const c=el('div',null,'card sign'),im=el('img');im.src=I[img];im.alt=name;im.loading='lazy';return add(c,im,add(el('div'),el('b',code),el('div',name)))};
+ const item=(img,code,name,about)=>{const c=el('div',null,'card sign'),im=el('img');im.src=I[img];im.alt=name;im.loading='lazy';return add(c,im,add(el('div'),el('b',code),el('div',name),about&&el('small',about)))};
  if(k==='signs'||k==='mark'){const src=k==='signs'?SG:MK,pre=k==='signs'?'':'m',find=el('input'),list=el('div');find.type='search';find.placeholder='Поиск: номер или название';find.value=V.f||'';find.setAttribute('aria-label','Поиск');
-  const fill=()=>{list.textContent='';const f=(V.f||'').trim().toLowerCase();for(const c in src){if(f?!(c+' '+src[c]).toLowerCase().includes(f):k==='signs'&&c.split('.')[0]!==V.g)continue;add(list,item(pre+c,c,src[c]))}if(f&&!list.firstChild)add(list,el('p','Ничего не найдено. Попробуйте другое слово или номер.','m'))};
+  const fill=()=>{list.textContent='';const f=(V.f||'').trim().toLowerCase();for(const c in src){if(f?!(c+' '+src[c]).toLowerCase().includes(f):k==='signs'&&c.split('.')[0]!==V.g)continue;add(list,item(pre+c,c,src[c],(k==='signs'?SD:MD)[c]))}if(f&&!list.firstChild)add(list,el('p','Ничего не найдено. Попробуйте другое слово или номер.','m'))};
   find.oninput=()=>{V.f=find.value;fill()};add($,find);
   if(k==='signs'){V.g=V.g||'1';add($,chips(Object.entries(GROUPS),V.g,g=>go('ref',{k,g})),el('button','Учить группу «'+GROUPS[V.g]+'»','p',()=>start(pick(Q.filter(q=>q.t==='card'&&q.i.split('.')[0]===V.g),20),'train')))}
   else add($,el('button','Учить разметку','p',()=>start(pick(Q.filter(q=>q.t==='mark'),20),'train')));
@@ -162,11 +171,14 @@ function trainView(){const i=V.i,q=BY.get(V.ids[i]),a=V.ans[i],n=V.ids.length,t=
  const c=card(q);add($,c);
  V.ord[i].forEach(k=>{const cls=a===null?'':k===0?'ok':a===k?'no':'';add(c,el('button',(cls==='ok'?'✓ ':cls==='no'?'✗ ':'')+q.o[k],cls,()=>{if(V.ans[i]!==null)return;V.ans[i]=k;record(q,k===0);draw();if(O.auto&&k===0){const s=V;setTimeout(()=>{if(V===s&&V.i===i)next()},700)}}))});
  add(c,star(q));
- if(a!==null){add($,add(el('div',null,'card'),el('b',a===0?'Верно':'Неверно'),el('div',q.e)),el('button',i+1<n?'Дальше':'Завершить','p',next))}}
+ if(a!==null){add($,explain(q,a),el('button',i+1<n?'Дальше':'Завершить','p',next))}}
 function result(){const n=V.ids.length,done=V.ans.filter(a=>a!==null).length,ok=V.ans.filter(a=>a===0).length,c=el('div',null,'card');
  add(c,el('div',ok+' из '+n,'big'),el('p',V.mode==='exam'?(ok>=32?'Сдано. Проходной балл — 32 из 40.':'Не сдано. Нужно 32 из 40, не хватило '+(32-ok)+'.'):'Отвечено: '+done+'.'));add($,c,el('button','В меню','p',()=>go('home')));
- const bad=V.ids.map((id,i)=>[BY.get(id),V.ans[i]]).filter(x=>x[1]!==0);if(bad.length){add($,el('button','Повторить эти '+bad.length,'center',()=>start(shuf(bad.map(x=>x[0])),'train')),el('h2','Разбор ошибок'))}
- bad.forEach(([q,a])=>{const c=card(q);add(c,el('div','Ваш ответ: '+(a===null?'нет ответа':q.o[a])),el('div','Правильно: '+q.o[0]),el('small',q.e),star(q));add($,c)})}
+ const list=V.ids.map((id,i)=>[BY.get(id),V.ans[i]]),bad=list.filter(x=>x[1]!==0);
+ if(bad.length)add($,el('button','Повторить ошибки · '+bad.length,'center',()=>start(shuf(bad.map(x=>x[0])),'train')));
+ if(list.length>bad.length)add($,el('button',V.all?'Показать только ошибки':'Разобрать все вопросы с правилами','center',()=>{V.all=!V.all;draw()}));
+ const shown=V.all?list:bad;if(shown.length)add($,el('h2',V.all?'Разбор всех вопросов':'Разбор ошибок'));
+ shown.forEach(([q,a])=>{const c=card(q);if(a!==null&&a!==0)add(c,el('div','Ваш ответ: '+q.o[a],'m'));add(c,star(q));add($,c,explain(q,a))})}
 const VIEWS={home,topics,ref,stats,settings,backup,result,quiz:()=>V.mode==='exam'?examView():trainView()};
 function draw(){clearInterval(timer);$.textContent='';keep();VIEWS[V.v]();
  document.querySelector('nav')?.remove();
